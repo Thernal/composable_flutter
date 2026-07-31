@@ -1,0 +1,45 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editors and IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+*.swp
+.history/
+.misc/
+.vscode/
+.zed/
+
+# Logs and temporary files
+*.log
+*.tmp
+.buildlog/
+
+# FVM SDK cache. Keep .fvmrc in version control.
+.fvm/
+
+# Dart and Flutter generated artifacts
+**/.dart_tool/
+**/.pub/
+**/.pub-cache/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/build/
+**/coverage/
+**/doc/api/
+
+# Package lockfiles are not committed for reusable libraries.
+# The sample application lockfile remains trackable.
+packages/*/pubspec.lock
+
+# Flutter symbolication and obfuscation outputs
+**/app.*.symbols
+**/app.*.map.json
+
+# Android build outputs
+sample/android/app/debug/
+sample/android/app/profile/
+sample/android/app/release/
