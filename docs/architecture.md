@@ -1,7 +1,10 @@
 # Architecture
 
-Companion to `.ai/rules.md`. Domain/architecture knowledge — read before a
-non-trivial code change; skip if the task is purely docs/workflow.
+Domain and architecture knowledge for this repository — for anyone working in
+it, human or AI. Read before a non-trivial code change; skip if the task is
+purely docs/workflow. AI agents: this is referenced from `.ai/rules.md`; the
+`.ai/` files hold agent-only operating instructions and point here for the
+actual domain knowledge instead of duplicating it.
 
 ## Repository structure
 
@@ -59,11 +62,12 @@ a per-config hash cache that skips full analyzer resolution when a file's
 annotation-relevant content hasn't changed pays off once the package has many
 files and resolution cost dominates build time, but requires replacing
 `SharedPartBuilder` with a custom `Builder` — a public-shape change, so treat
-it as high risk per `.ai/workflow.md`. Splitting `composable_generator` into a
-shared core package plus one package per annotation family only pays off once
-a second, independently-versioned family actually exists; until then the
-existing `src/core/` + `src/builders/<family>/` sibling-directory split is the
-right amount of ceremony.
+it as high risk (see `.ai/workflow.md` → Risk levels for what that means in
+practice). Splitting `composable_generator` into a shared core package plus
+one package per annotation family only pays off once a second,
+independently-versioned family actually exists; until then the existing
+`src/core/` + `src/builders/<family>/` sibling-directory split is the right
+amount of ceremony.
 
 ## Runtime invariants
 

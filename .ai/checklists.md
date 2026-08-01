@@ -1,6 +1,6 @@
 # Checklists
 
-Companion to `.ai/rules.md`, `.ai/architecture.md`, and `.ai/workflow.md`. Use
+Companion to `.ai/rules.md`, `docs/architecture.md`, and `.ai/workflow.md`. Use
 the checklist matching the task; skip the rest.
 
 ## Implementation Checklist
@@ -14,7 +14,7 @@ the checklist matching the task; skip the rest.
 5. Keep the change narrow; avoid unrelated cleanup.
 6. Regenerate `.g.dart` files and update generator tests when generated output changes.
 7. Run the smallest relevant verification command, then broaden if shared
-   behavior changed (`.ai/architecture.md` → Verification).
+   behavior changed (`docs/architecture.md` → Verification).
 
 ## New Annotation / Generator Capability Checklist
 

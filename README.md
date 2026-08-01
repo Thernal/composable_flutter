@@ -12,6 +12,9 @@ widgets and provides Compose-inspired state, remember, and effect primitives.
   generator.
 - `sample`: Flutter application demonstrating the supported use cases.
 
+See [`docs/architecture.md`](docs/architecture.md) for repository structure,
+the generator pipeline, and runtime invariants.
+
 ## Example
 
 ```dart

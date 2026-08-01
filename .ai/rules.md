@@ -7,10 +7,15 @@ Rules are split by topic. Read the file matching the task, not all of them:
 
 | Topic | Read |
 |---|---|
-| Package layout, dependency direction, generator pipeline, runtime invariants, lint/format conventions, verification commands | `.ai/architecture.md` |
+| Package layout, dependency direction, generator pipeline, runtime invariants, lint/format conventions, verification commands | `docs/architecture.md` |
 | Knowledge graph orientation, risk levels, adding abstractions/dependencies, doc/skill feedback, local workspace, commits | `.ai/workflow.md` |
 | Step-by-step checklists: implementation, new capability, commit, release, review | `.ai/checklists.md` |
 | Codebase topology and cross-file relationships | `graphify-out/` (see `.ai/workflow.md` → Knowledge Graph Orientation) |
+
+`.ai/` holds agent-only operating instructions: how to work in this repo, not
+what the repo is. Domain/architecture knowledge a human contributor would
+also want belongs in `docs/`, referenced from here rather than duplicated —
+see `docs/architecture.md`.
 
 This file holds only what must hold regardless of task: the working agreement
 and the hard "Do not" guardrails below.

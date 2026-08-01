@@ -56,7 +56,7 @@ Claude Code — don't duplicate it into a tool-specific file (`CLAUDE.md`,
 
 ## Doc feedback loop
 
-- If something in `.ai/rules.md`, `.ai/architecture.md`, `.ai/workflow.md`, or
+- If something in `.ai/rules.md`, `docs/architecture.md`, `.ai/workflow.md`, or
   `.ai/checklists.md` turns out stale or wrong, or a documented rule would
   have prevented a mistake made mid-task, propose the specific fix as part of
   the final report rather than silently working around it.
@@ -69,9 +69,11 @@ Claude Code — don't duplicate it into a tool-specific file (`CLAUDE.md`,
   structure a new sample screen, a debugging technique for a composition
   lifecycle bug — anything a future session would otherwise have to
   re-derive from scratch.
-- Don't inline that depth into `.ai/rules.md`, `.ai/architecture.md`,
-  `.ai/workflow.md`, or `.ai/checklists.md` — those stay short and
-  always-loaded. A deep-dive belongs in its own Skill instead, loaded only
+- Don't inline that depth into `.ai/rules.md`, `.ai/workflow.md`, or
+  `.ai/checklists.md` — those stay short, always-loaded operating
+  instructions. Don't inline it into `docs/architecture.md` either — that
+  stays a stable reference, not a scratchpad for one-off war stories. A
+  narrow, non-obvious deep-dive belongs in its own Skill instead, loaded only
   when relevant.
 - Propose it as a new file at `.claude/skills/<kebab-name>/SKILL.md`:
   YAML frontmatter with `name` and a `description` that states concretely
