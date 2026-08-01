@@ -43,3 +43,6 @@ packages/*/pubspec.lock
 sample/android/app/debug/
 sample/android/app/profile/
 sample/android/app/release/
+
+# graphify knowledge graph (rebuildable, machine-local; see .ai/rules.md)
+graphify-out/
