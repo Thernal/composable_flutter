@@ -29,3 +29,6 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 /build/
 /coverage/
+
+# Throwaway analyzer fixtures written by composable_collector_test.dart.
+/test/.fixtures/
