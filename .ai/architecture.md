@@ -54,6 +54,17 @@ Keep analyzer-specific logic out of factories. Keep emitted Dart null-safe and
 format output through the existing emitter. Changes to generated widget output
 must include or update generator tests and regenerate sample `.g.dart` files.
 
+Scaling notes (not adopted; revisit only if these problems actually appear):
+a per-config hash cache that skips full analyzer resolution when a file's
+annotation-relevant content hasn't changed pays off once the package has many
+files and resolution cost dominates build time, but requires replacing
+`SharedPartBuilder` with a custom `Builder` — a public-shape change, so treat
+it as high risk per `.ai/workflow.md`. Splitting `composable_generator` into a
+shared core package plus one package per annotation family only pays off once
+a second, independently-versioned family actually exists; until then the
+existing `src/core/` + `src/builders/<family>/` sibling-directory split is the
+right amount of ceremony.
+
 ## Runtime invariants
 
 - Each generated widget instance owns exactly one `Composition` and disposes it
@@ -70,6 +81,16 @@ must include or update generator tests and regenerate sample `.g.dart` files.
   must remain safe when a generated widget is disposed.
 - Controller helpers must be ordinary public functions built from runtime
   primitives rather than special generator cases.
+- The stable-call-order rule above is relaxed exactly once per position, only
+  in debug/profile builds, right after a hot reload (`Composition.
+  markReassembled()`, called from generated `State.reassemble()`); see
+  `packages/composable_flutter/README.md` → "Hot reload tolerance".
+- `remember`/effect key equality special-cases `NaN` and signed zero; see
+  `packages/composable_flutter/README.md` → "Key equality".
+- The generated `build()` method always passes `context:` into
+  `Composition.compose`, regardless of whether the `@composable` function
+  declares its own `BuildContext` parameter; see `packages/composable_flutter/
+  README.md` → "Ambient `BuildContext`".
 
 ## Dart and Flutter conventions
 
