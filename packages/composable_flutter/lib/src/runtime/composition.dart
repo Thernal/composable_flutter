@@ -293,9 +293,19 @@ final class Composition {
 bool _keysEqual(List<Object?> left, List<Object?> right) {
   if (left.length != right.length) return false;
   for (var index = 0; index < left.length; index++) {
-    if (left[index] != right[index]) return false;
+    if (!_keyEqual(left[index], right[index])) return false;
   }
   return true;
+}
+
+// `==` treats NaN as never equal to itself (would recreate the slot every
+// build) and 0.0 as equal to -0.0 (would hide a real change); correct both.
+bool _keyEqual(Object? left, Object? right) {
+  if (left is num && right is num) {
+    if (left.isNaN && right.isNaN) return true;
+    if (left == 0 && right == 0) return left.isNegative == right.isNegative;
+  }
+  return left == right;
 }
 
 sealed class _CompositionSlot {

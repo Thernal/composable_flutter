@@ -234,6 +234,39 @@ void main() {
     },
   );
 
+  test('remember treats repeated NaN keys as unchanged', () {
+    final composition = Composition(invalidate: () {});
+    var creations = 0;
+
+    int build() {
+      return composition.compose(
+        () => remember(() => ++creations, keys: [double.nan]),
+      );
+    }
+
+    expect(build(), 1);
+    expect(build(), 1);
+    expect(creations, 1);
+
+    composition.dispose();
+  });
+
+  test('remember treats 0.0 and -0.0 keys as different', () {
+    final composition = Composition(invalidate: () {});
+    var creations = 0;
+
+    int build(double key) {
+      return composition.compose(
+        () => remember(() => ++creations, keys: [key]),
+      );
+    }
+
+    expect(build(0.0), 1);
+    expect(build(-0.0), 2);
+
+    composition.dispose();
+  });
+
   test('composition throws once disposed', () {
     final composition = Composition(invalidate: () {});
     composition.compose(() {});
