@@ -31,8 +31,14 @@ class _SampleHomeState extends State<SampleHome> {
   }
 
   @override
+  void reassemble() {
+    super.reassemble();
+    _composition.markReassembled();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return _composition.compose(() => sampleHome());
+    return _composition.compose(() => sampleHome(), context: context);
   }
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 
 import 'composable_runtime.dart';
 import 'dependency_tracking.dart';
@@ -23,11 +24,42 @@ final class Composition {
   bool _isBuilding = false;
   bool _commitScheduled = false;
   bool _disposed = false;
+  bool _justReassembled = false;
+  BuildContext? _context;
 
-  T compose<T>(T Function() body) {
+  /// The [BuildContext] of the generated widget's most recent build.
+  ///
+  /// Available regardless of whether the `@composable` function itself
+  /// declares a `BuildContext context` parameter, so runtime helpers (for
+  /// example [rememberSaveable]) can read it without every caller having to
+  /// declare and thread a `context` parameter of their own.
+  BuildContext get context {
+    final value = _context;
+    if (value == null) {
+      throw StateError(
+        'No BuildContext is available for this composition. Pass '
+        'context: to Composition.compose from the generated build method.',
+      );
+    }
+    return value;
+  }
+
+  /// Marks that a hot reload just happened, so the next [compose] tolerates
+  /// slot-kind changes instead of throwing. Called from the generated
+  /// `State.reassemble()`; never invoked by the framework outside debug/
+  /// profile hot reload.
+  void markReassembled() {
+    _justReassembled = true;
+  }
+
+  T compose<T>(T Function() body, {BuildContext? context}) {
     _ensureActive();
     if (_isBuilding) {
       throw StateError('A Composition cannot compose itself recursively.');
+    }
+
+    if (context != null) {
+      _context = context;
     }
 
     _isBuilding = true;
@@ -41,6 +73,7 @@ final class Composition {
     } finally {
       _isBuilding = false;
       _removeUnusedSlots();
+      _justReassembled = false;
       _scheduleCommit();
     }
   }
@@ -51,6 +84,7 @@ final class Composition {
     void Function(T value)? dispose,
   }) {
     final index = _nextSlotIndex();
+    _reconcileSlotKind<_RememberSlot<T>>(index, 'remember');
 
     if (index == _slots.length) {
       final slot = _RememberSlot<T>(
@@ -62,7 +96,7 @@ final class Composition {
       return slot.value;
     }
 
-    final existing = _slotAt<_RememberSlot<T>>(index, 'remember');
+    final existing = _slots[index] as _RememberSlot<T>;
     if (_keysEqual(existing.keys, keys)) {
       return existing.value;
     }
@@ -112,6 +146,7 @@ final class Composition {
     required DisposeCallback Function() effect,
   }) {
     final index = _nextSlotIndex();
+    _reconcileSlotKind<_DisposableEffectSlot>(index, 'disposableEffect');
 
     if (index == _slots.length) {
       final slot = _DisposableEffectSlot(keys: List.of(keys), effect: effect);
@@ -120,7 +155,7 @@ final class Composition {
       return;
     }
 
-    final existing = _slotAt<_DisposableEffectSlot>(index, 'disposableEffect');
+    final existing = _slots[index] as _DisposableEffectSlot;
     if (_keysEqual(existing.keys, keys)) {
       existing.effect = effect;
       return;
@@ -165,11 +200,10 @@ final class Composition {
 
   void sideEffect(VoidCallback effect) {
     final index = _nextSlotIndex();
+    _reconcileSlotKind<_SideEffectSlot>(index, 'sideEffect');
 
     if (index == _slots.length) {
       _slots.add(_SideEffectSlot());
-    } else {
-      _slotAt<_SideEffectSlot>(index, 'sideEffect');
     }
 
     _pendingCommits.add(effect);
@@ -206,19 +240,30 @@ final class Composition {
     return _cursor++;
   }
 
-  S _slotAt<S extends _CompositionSlot>(int index, String operation) {
-    final slot = _slots[index];
-    if (slot is! S) {
-      throw StateError(
-        'Composition slot $index changed type while calling $operation. '
-        'Keep remember and effect calls in a stable order.',
-      );
+  // A hot reload can legitimately change what kind of slot a call site
+  // produces (the composable's body changed); tolerate that once instead of
+  // crashing, since `_justReassembled` only survives a single compose().
+  void _reconcileSlotKind<S extends _CompositionSlot>(
+    int index,
+    String operation,
+  ) {
+    if (index >= _slots.length || _slots[index] is S) return;
+
+    if (kDebugMode && _justReassembled) {
+      _disposeSlotsFrom(index);
+      return;
     }
-    return slot;
+
+    throw StateError(
+      'Composition slot $index changed type while calling $operation. '
+      'Keep remember and effect calls in a stable order.',
+    );
   }
 
-  void _removeUnusedSlots() {
-    while (_slots.length > _cursor) {
+  void _removeUnusedSlots() => _disposeSlotsFrom(_cursor);
+
+  void _disposeSlotsFrom(int index) {
+    while (_slots.length > index) {
       final slot = _slots.removeLast();
       if (slot is _DisposableEffectSlot) {
         _pendingCommits.add(slot.dispose);

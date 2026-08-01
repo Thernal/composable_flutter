@@ -108,6 +108,16 @@ if (mounted) {
             Method((methodBuilder) {
               methodBuilder
                 ..annotations.add(refer('override'))
+                ..returns = refer('void')
+                ..name = 'reassemble'
+                ..body = const Code('''
+super.reassemble();
+_composition.markReassembled();
+''');
+            }),
+            Method((methodBuilder) {
+              methodBuilder
+                ..annotations.add(refer('override'))
                 ..returns = refer('Widget')
                 ..name = 'build'
                 ..requiredParameters.add(
@@ -120,7 +130,7 @@ if (mounted) {
                 ..body = Code(
                   'return _composition.compose(() => ${config.functionName}('
                   '${_buildInvocationArguments(config.parameters, useWidget: true)}'
-                  '));',
+                  '), context: context);',
                 );
             }),
             Method((methodBuilder) {

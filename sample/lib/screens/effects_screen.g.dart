@@ -31,8 +31,14 @@ class _EffectsScreenState extends State<EffectsScreen> {
   }
 
   @override
+  void reassemble() {
+    super.reassemble();
+    _composition.markReassembled();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return _composition.compose(() => effectsScreen());
+    return _composition.compose(() => effectsScreen(), context: context);
   }
 
   @override

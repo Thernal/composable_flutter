@@ -31,8 +31,14 @@ class _CustomPatternsScreenState extends State<CustomPatternsScreen> {
   }
 
   @override
+  void reassemble() {
+    super.reassemble();
+    _composition.markReassembled();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return _composition.compose(() => customPatternsScreen());
+    return _composition.compose(() => customPatternsScreen(), context: context);
   }
 
   @override

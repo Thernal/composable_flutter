@@ -31,8 +31,14 @@ class _StateScreenState extends State<StateScreen> {
   }
 
   @override
+  void reassemble() {
+    super.reassemble();
+    _composition.markReassembled();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return _composition.compose(() => stateScreen(context));
+    return _composition.compose(() => stateScreen(context), context: context);
   }
 
   @override

@@ -42,6 +42,12 @@ class _SectionCardState extends State<SectionCard> {
   }
 
   @override
+  void reassemble() {
+    super.reassemble();
+    _composition.markReassembled();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return _composition.compose(
       () => sectionCard(
@@ -51,6 +57,7 @@ class _SectionCardState extends State<SectionCard> {
         subtitle: widget.subtitle,
         child: widget.child,
       ),
+      context: context,
     );
   }
 

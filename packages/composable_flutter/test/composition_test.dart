@@ -199,6 +199,41 @@ void main() {
     composition.dispose();
   });
 
+  test(
+    'a slot-kind change is tolerated once right after markReassembled',
+    () {
+      final composition = Composition(invalidate: () {});
+      var cleanups = 0;
+
+      composition.compose(
+        () => remember(() => 1, dispose: (_) => cleanups++),
+      );
+
+      composition.markReassembled();
+      var effectRan = false;
+      composition.compose(() {
+        disposableEffect(
+          effect: () {
+            effectRan = true;
+            return () {};
+          },
+        );
+      });
+      composition.commit();
+
+      expect(effectRan, isTrue);
+      expect(cleanups, 1);
+
+      // The tolerance only covers the build right after markReassembled.
+      expect(
+        () => composition.compose(() => remember(() => 3)),
+        throwsStateError,
+      );
+
+      composition.dispose();
+    },
+  );
+
   test('composition throws once disposed', () {
     final composition = Composition(invalidate: () {});
     composition.compose(() {});

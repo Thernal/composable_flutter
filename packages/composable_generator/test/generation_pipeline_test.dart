@@ -44,6 +44,15 @@ void main() {
     expect(source, contains('extends StatefulWidget'));
     expect(source, contains('late final Composition _composition'));
     expect(source, contains('dsAppBar(key: widget.key, title: widget.title)'));
+    expect(
+      source,
+      contains(
+        'compose(() => dsAppBar(key: widget.key, title: widget.title), '
+        'context: context)',
+      ),
+    );
+    expect(source, contains('void reassemble()'));
+    expect(source, contains('_composition.markReassembled()'));
   });
 }
 
