@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:composable_flutter/composable_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -172,5 +173,71 @@ void main() {
 
     expect(calls, 2);
     composition.dispose();
+  });
+
+  test('remember, rememberState and effects throw outside a composition', () {
+    expect(() => remember(() => 1), throwsStateError);
+    expect(() => rememberState(0), throwsStateError);
+    expect(
+      () => disposableEffect(effect: () => () {}),
+      throwsStateError,
+    );
+  });
+
+  test('composition throws when a slot changes kind across builds', () {
+    final composition = Composition(invalidate: () {});
+
+    composition.compose(() => remember(() => 1));
+
+    expect(
+      () => composition.compose(
+        () => disposableEffect(effect: () => () {}),
+      ),
+      throwsStateError,
+    );
+
+    composition.dispose();
+  });
+
+  test('composition throws once disposed', () {
+    final composition = Composition(invalidate: () {});
+    composition.compose(() {});
+    composition.dispose();
+
+    expect(() => composition.compose(() {}), throwsStateError);
+  });
+
+  test('composition throws when composed recursively', () {
+    final composition = Composition(invalidate: () {});
+
+    expect(
+      () => composition.compose(() => composition.compose(() {})),
+      throwsStateError,
+    );
+
+    composition.dispose();
+  });
+
+  test('launchedEffect reports uncaught errors via FlutterError', () async {
+    final composition = Composition(invalidate: () {});
+    final originalHandler = FlutterError.onError;
+    FlutterErrorDetails? reported;
+    FlutterError.onError = (details) => reported = details;
+
+    try {
+      composition.compose(() {
+        launchedEffect(effect: (scope) async => throw StateError('boom'));
+      });
+      composition.commit();
+
+      await Future<void>.delayed(Duration.zero);
+
+      expect(reported, isNotNull);
+      expect(reported!.library, 'composable_flutter');
+      expect(reported!.exception, isA<StateError>());
+    } finally {
+      FlutterError.onError = originalHandler;
+      composition.dispose();
+    }
   });
 }
